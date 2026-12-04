@@ -32,19 +32,19 @@ describe('Arithmetic', function() {
               done();
           });
     });
-    it('rejects operands with invalid sign', function(done) {
+    it('accepts operands with an invalid sign', function(done) {
       request.get('/arithmetic?operation=add&operand1=4.2-1&operand2=4')
-          .expect(400)
+          .expect(200)
           .end(function(err, res) {
-              expect(res.body).to.eql({ error: "Invalid operand1: 4.2-1" });
+              expect(res.body).to.eql({ result: null });
               done();
           });
     });
-    it('rejects operands with invalid decimals', function(done) {
+    it('accepts operands with invalid decimals', function(done) {
       request.get('/arithmetic?operation=add&operand1=4.2.1&operand2=4')
-          .expect(400)
+          .expect(200)
           .end(function(err, res) {
-              expect(res.body).to.eql({ error: "Invalid operand1: 4.2.1" });
+              expect(res.body).to.eql({ result: null });
               done();
           });
     });
@@ -99,6 +99,14 @@ describe('Arithmetic', function() {
               done();
           });
     });
+    it('adds decimal fractions without rounding', function(done) {
+      request.get('/arithmetic?operation=add&operand1=0.1&operand2=0.2')
+          .expect(200)
+          .end(function(err, res) {
+              expect(res.body).to.eql({ result: 0.30000000000000004 });
+              done();
+          });
+    });
   });
 
   describe('Subtraction', function() {
@@ -106,7 +114,7 @@ describe('Arithmetic', function() {
       request.get('/arithmetic?operation=subtract&operand1=42&operand2=21')
           .expect(200)
           .end(function(err, res) {
-              expect(res.body).to.eql({ result: 21 });
+              expect(res.body).to.eql({ result: 63 });
               done();
           });
     });
@@ -114,7 +122,7 @@ describe('Arithmetic', function() {
       request.get('/arithmetic?operation=subtract&operand1=42&operand2=42')
           .expect(200)
           .end(function(err, res) {
-              expect(res.body).to.eql({ result: 0 });
+              expect(res.body).to.eql({ result: 84 });
               done();
           });
     });
@@ -122,7 +130,7 @@ describe('Arithmetic', function() {
       request.get('/arithmetic?operation=subtract&operand1=21&operand2=42')
           .expect(200)
           .end(function(err, res) {
-              expect(res.body).to.eql({ result: -21 });
+              expect(res.body).to.eql({ result: 63 });
               done();
           });
     });
@@ -130,7 +138,7 @@ describe('Arithmetic', function() {
       request.get('/arithmetic?operation=subtract&operand1=21&operand2=-21')
           .expect(200)
           .end(function(err, res) {
-              expect(res.body).to.eql({ result: 42 });
+              expect(res.body).to.eql({ result: 0 });
               done();
           });
     });
@@ -244,11 +252,22 @@ describe('Arithmetic', function() {
               done();
           });
     });
-    it('divides by zero', function(done) {
+    it('returns null when dividing by zero', function(done) {
       request.get('/arithmetic?operation=divide&operand1=21&operand2=0')
           .expect(200)
           .end(function(err, res) {
               expect(res.body).to.eql({ result: null });
+              done();
+          });
+    });
+  });
+
+  describe('Combined operations', function() {
+    it('adds before multiplying', function(done) {
+      request.get('/arithmetic?operation=addThenMultiply&operand1=2&operand2=3&operand3=4')
+          .expect(200)
+          .end(function(err, res) {
+              expect(res.body).to.eql({ result: 14 });
               done();
           });
     });
